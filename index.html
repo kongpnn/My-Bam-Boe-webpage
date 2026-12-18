@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BamBoe</title>
+<script>
+  // the chosen theme is applied before the page draws, so it never flashes
+  try { var t = localStorage.getItem('bamboe-theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -16,6 +20,16 @@
     --line:rgba(255,255,255,.12);
     --text:#e8eaec;
     --muted:#9aa0a6;
+    --glow1:#2f3337;
+    --glow2:#2a2e31;
+    --ico:rgba(255,255,255,.07);
+    --pop:#26292c;
+  }
+  /* Thema (tandwiel rechtsonder): auto volgt de telefoon, of vast licht / donker / grijs */
+  html[data-theme="light"]{--bg:#eef0f2;--text:#20242a;--muted:#6b7280;--panel:rgba(0,0,0,.04);--panel-hover:rgba(0,0,0,.07);--line:rgba(0,0,0,.1);--glow1:#ffffff;--glow2:#eef0f2;--ico:rgba(0,0,0,.04);--pop:#ffffff}
+  html[data-theme="gray"]{--bg:#4b4f54;--text:#f3f4f5;--muted:#c3c7cc;--panel:rgba(255,255,255,.09);--panel-hover:rgba(255,255,255,.15);--line:rgba(255,255,255,.18);--glow1:#62676d;--glow2:#585d62;--ico:rgba(255,255,255,.1);--pop:#5a5f65}
+  @media (prefers-color-scheme: light){
+    html:not([data-theme]),html[data-theme="auto"]{--bg:#eef0f2;--text:#20242a;--muted:#6b7280;--panel:rgba(0,0,0,.04);--panel-hover:rgba(0,0,0,.07);--line:rgba(0,0,0,.1);--glow1:#ffffff;--glow2:#eef0f2;--ico:rgba(0,0,0,.04);--pop:#ffffff}
   }
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -24,8 +38,8 @@
     font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
     color:var(--text);
     background:
-      radial-gradient(1100px 700px at 20% -10%, #2f3337 0%, transparent 60%),
-      radial-gradient(900px 600px at 110% 110%, #2a2e31 0%, transparent 60%),
+      radial-gradient(1100px 700px at 20% -10%, var(--glow1) 0%, transparent 60%),
+      radial-gradient(900px 600px at 110% 110%, var(--glow2) 0%, transparent 60%),
       var(--bg);
     display:flex;
     align-items:center;
@@ -53,33 +67,46 @@
     transition:background .18s ease, transform .18s ease, border-color .18s ease;
   }
   a.card>span:nth-child(2){min-width:0}
-  a.card:hover{background:var(--panel-hover);border-color:rgba(255,255,255,.2)}
+  a.card:hover{background:var(--panel-hover)}
   a.card:active{transform:scale(.985)}
   .ico{
-    flex:0 0 46px;height:46px;border-radius:14px;
-    background:rgba(255,255,255,.07);
+    flex:0 0 62px;height:62px;border-radius:18px;
+    background:var(--ico);
     border:1px solid var(--line);
     display:flex;align-items:center;justify-content:center;
   }
-  .ico svg{width:26px;height:26px;stroke:var(--text);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .ico svg{width:38px;height:38px;stroke:var(--text);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
   .t{display:block;font-size:16px;font-weight:500}
   .d{display:block;font-size:13px;color:var(--muted);margin-top:3px}
   .arrow{margin-left:auto;color:var(--muted);font-size:20px;line-height:1}
   footer{margin-top:24px;text-align:center;color:var(--muted);font-size:12px}
-  @media (prefers-color-scheme: light){
-    :root{--text:#20242a;--muted:#6b7280;--panel:rgba(0,0,0,.04);--panel-hover:rgba(0,0,0,.07);--line:rgba(0,0,0,.1)}
-    body{background:radial-gradient(1100px 700px at 20% -10%, #ffffff 0%, transparent 60%), #eef0f2}
-    .ico{background:rgba(0,0,0,.04)}
-    .ico svg{stroke:#20242a}
-  }
+  .gear{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));
+    width:44px;height:44px;border-radius:999px;border:1px solid var(--line);background:var(--panel);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--text);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;z-index:20}
+  .gear svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s ease}
+  .gear[aria-expanded="true"] svg{transform:rotate(60deg)}
+  .themes{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(66px + env(safe-area-inset-bottom));
+    background:var(--pop);border:1px solid var(--line);border-radius:16px;padding:8px;min-width:180px;z-index:20;
+    box-shadow:0 12px 30px -12px rgba(0,0,0,.45)}
+  .themes[hidden]{display:none}
+  .themes .h{font-size:12px;color:var(--muted);padding:6px 10px 8px;letter-spacing:.04em}
+  .themes button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:var(--text);
+    font:inherit;font-size:15px;padding:10px;border-radius:10px;cursor:pointer;text-align:left}
+  .themes button:hover{background:var(--panel-hover)}
+  .themes .sw{width:18px;height:18px;border-radius:999px;border:1px solid var(--line);flex:none}
+  .themes .flag{width:26px;height:18px;border-radius:5px;border:1px solid var(--line);flex:none;font-size:10px;font-weight:600;
+    display:flex;align-items:center;justify-content:center;color:var(--muted)}
+  .themes .sep{height:1px;background:var(--line);margin:6px 4px}
+  .themes button[aria-checked="true"]::after{content:"✓";margin-left:auto;color:var(--text)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div class="mark">BamBoe</div>
-    <h1>Kies een tool</h1>
-    <p class="sub">Choose a tool</p>
+    <h1 data-i18n="title">Kies een tool</h1>
+    <p class="sub" data-i18n="sub">Tik op een tool om hem te openen</p>
   </header>
 
   <nav>
@@ -88,8 +115,8 @@
         <svg viewBox="0 0 24 24"><path d="M9 20l-6-3V4l6 3m0 13l6-3m-6 3V7m6 10l6 3V7l-6-3m0 13V4m0 0L9 7"/></svg>
       </span>
       <span>
-        <span class="t">Kaart / Map</span>
-        <span class="d">KML pins, zoeken en live locatie</span>
+        <span class="t" data-i18n="mapT">Kaart</span>
+        <span class="d" data-i18n="mapD">KML-pins, zoeken en live locatie</span>
       </span>
       <span class="arrow">›</span>
     </a>
@@ -100,7 +127,7 @@
       </span>
       <span>
         <span class="t">Loop Inspection</span>
-        <span class="d">Lussen meetrapport scannen en invullen</span>
+        <span class="d" data-i18n="loopD">Lussen meetrapport scannen en invullen</span>
       </span>
       <span class="arrow">›</span>
     </a>
@@ -111,7 +138,7 @@
       </span>
       <span>
         <span class="t">MSI Inspection</span>
-        <span class="d">Matrixborden controleren en rapporteren</span>
+        <span class="d" data-i18n="msiD">Matrixborden controleren en rapporteren</span>
       </span>
       <span class="arrow">›</span>
     </a>
@@ -119,5 +146,90 @@
 
   <footer>kongpnn · GitHub Pages</footer>
 </div>
+
+<div class="themes" id="themes" role="menu" aria-label="Instellingen" hidden>
+  <div class="h" data-i18n="themeH">THEMA</div>
+  <button type="button" role="menuitemradio" data-theme="auto"><span class="sw" style="background:linear-gradient(135deg,#eef0f2 50%,#1c1e20 50%)"></span><span data-i18n="auto">Automatisch</span></button>
+  <button type="button" role="menuitemradio" data-theme="light"><span class="sw" style="background:#eef0f2"></span><span data-i18n="light">Licht</span></button>
+  <button type="button" role="menuitemradio" data-theme="dark"><span class="sw" style="background:#1c1e20"></span><span data-i18n="dark">Donker</span></button>
+  <button type="button" role="menuitemradio" data-theme="gray"><span class="sw" style="background:#4b4f54"></span><span data-i18n="gray">Grijs</span></button>
+  <div class="sep"></div>
+  <div class="h" data-i18n="langH">TAAL</div>
+  <button type="button" role="menuitemradio" data-lang="nl"><span class="flag">NL</span>Nederlands</button>
+  <button type="button" role="menuitemradio" data-lang="en"><span class="flag">EN</span>English</button>
+</div>
+<button type="button" class="gear" id="gear" aria-label="Instellingen" title="Instellingen" aria-expanded="false" aria-controls="themes">
+  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+</button>
+<script>
+  (function () {
+    var TEXT = {
+      nl: { title: 'Kies een tool', sub: 'Tik op een tool om hem te openen',
+            mapT: 'Kaart', mapD: 'KML-pins, zoeken en live locatie',
+            loopD: 'Lussen meetrapport scannen en invullen',
+            msiD: 'Matrixborden controleren en rapporteren',
+            themeH: 'THEMA', langH: 'TAAL', settings: 'Instellingen',
+            auto: 'Automatisch', light: 'Licht', dark: 'Donker', gray: 'Grijs' },
+      en: { title: 'Choose a tool', sub: 'Tap a tool to open it',
+            mapT: 'Map', mapD: 'KML pins, search and live location',
+            loopD: 'Scan and fill in the loop measurement report',
+            msiD: 'Check and report matrix signs',
+            themeH: 'THEME', langH: 'LANGUAGE', settings: 'Settings',
+            auto: 'Automatic', light: 'Light', dark: 'Dark', gray: 'Gray' }
+    };
+    var gear = document.getElementById('gear');
+    var menu = document.getElementById('themes');
+    var root = document.documentElement;
+    var lang = 'nl';
+    try { lang = localStorage.getItem('bamboe-lang') || 'nl'; } catch (e) {}
+    if (!TEXT[lang]) lang = 'nl';
+
+    function applyLang() {
+      var t = TEXT[lang];
+      root.setAttribute('lang', lang);
+      document.querySelectorAll('[data-i18n]').forEach(function (el) {
+        var k = el.getAttribute('data-i18n');
+        if (t[k]) el.textContent = t[k];
+      });
+      gear.setAttribute('aria-label', t.settings);
+      gear.title = t.settings;
+      menu.setAttribute('aria-label', t.settings);
+    }
+    function currentTheme() { return root.getAttribute('data-theme') || 'auto'; }
+    function mark() {
+      menu.querySelectorAll('button[data-theme]').forEach(function (b) {
+        b.setAttribute('aria-checked', b.dataset.theme === currentTheme() ? 'true' : 'false');
+      });
+      menu.querySelectorAll('button[data-lang]').forEach(function (b) {
+        b.setAttribute('aria-checked', b.dataset.lang === lang ? 'true' : 'false');
+      });
+    }
+    function open(on) {
+      menu.hidden = !on;
+      gear.setAttribute('aria-expanded', on ? 'true' : 'false');
+      if (on) mark();
+    }
+    gear.addEventListener('click', function (e) { e.stopPropagation(); open(menu.hidden); });
+    menu.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var b = e.target.closest('button');
+      if (!b) return;
+      if (b.dataset.theme) {
+        var t = b.dataset.theme;
+        if (t === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', t);
+        try { if (t === 'auto') localStorage.removeItem('bamboe-theme'); else localStorage.setItem('bamboe-theme', t); } catch (err) {}
+      }
+      if (b.dataset.lang) {
+        lang = b.dataset.lang;
+        try { localStorage.setItem('bamboe-lang', lang); } catch (err) {}
+        applyLang();
+      }
+      mark();   // the menu stays open, so you can pick both a theme and a language
+    });
+    document.addEventListener('click', function () { open(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') open(false); });
+    applyLang();
+  })();
+</script>
 </body>
 </html>
