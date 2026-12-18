@@ -113,6 +113,8 @@ table.loops td{padding:0}
   padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));max-height:93vh;overflow:auto;animation:up .2s ease}
 @keyframes up{from{transform:translateY(24px);opacity:.3}to{transform:none;opacity:1}}
 .msheet h3{margin:0 0 3px;font-size:19px;font-weight:700}
+.bar h1 .title-ic{display:inline-flex;vertical-align:-4px;margin-right:7px}
+.bar h1 .title-ic .svgi{width:21px;height:21px}
 .msheet .sh{margin:0 0 15px;font-size:13px;color:var(--muted)}
 .opt{width:100%;text-align:left;border:0;background:var(--sun);box-shadow:var(--sh-out);border-radius:16px;
   padding:15px 17px;margin-bottom:10px;cursor:pointer;display:flex;align-items:center;gap:13px;font-weight:600;font-size:15px}
@@ -224,12 +226,11 @@ table.loops td{padding:0}
 
 <div class="bar">
   <button class="back" id="btnBack" style="display:none">‹</button>
-  <div style="flex:1;min-width:0"><h1 id="barTitle">My Reports</h1><div class="sub" id="barSub">Choose a report type</div></div>
+  <div style="flex:1;min-width:0"><h1 id="barTitle">Loop Inspection</h1><div class="sub" id="barSub">Loading…</div></div>
   <button class="btn btn-soft" id="barAction" style="display:none"></button>
 </div>
 
 <div class="wrap">
-  <div class="view on" id="vTypes"><div class="grid" id="typeGrid"></div></div>
   <div class="view" id="vProj"><div class="grid" id="projGrid"></div></div>
   <div class="view" id="vReps"><div class="grid" id="repGrid"></div></div>
 
@@ -273,7 +274,7 @@ const ICON={
  refresh:'<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4.5V9h-4.5"/>',
  pin:'<path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/>',
  folder:'<path d="M3.5 7.2A1.7 1.7 0 0 1 5.2 5.5h3.4l2 2.4h8.2a1.7 1.7 0 0 1 1.7 1.7v8.2a1.7 1.7 0 0 1-1.7 1.7H5.2a1.7 1.7 0 0 1-1.7-1.7z"/>',
- loop:'<path d="M20 12a8 8 0 1 1-3.3-6.5"/><path d="M20 4.2v4.4h-4.4"/><circle cx="12" cy="12" r="2.4"/>',
+ loop:'<rect x="2.8" y="4.2" width="18.4" height="11" rx="5"/><path d="M9.6 9.7l1.9 1.9 3.5-3.5"/><path d="M11 15.2v2.3a1.7 1.7 0 0 0 1.7 1.7h4.6"/>',
  drop:'<path d="M12 3.2s6 6.3 6 10.2a6 6 0 0 1-12 0c0-3.9 6-10.2 6-10.2z"/><path d="M9.4 14.2a2.8 2.8 0 0 0 2.2 2.4" stroke-linecap="round"/>',
  clip:'<path d="M20 11.5 12.3 19a4.6 4.6 0 1 1-6.5-6.5l7.8-7.7a3.1 3.1 0 1 1 4.4 4.4l-7.7 7.7a1.6 1.6 0 1 1-2.2-2.2l7-7"/>',
  chevron:'<path d="m9 5.5 6.5 6.5L9 18.5"/>',
@@ -282,12 +283,14 @@ const ICON={
 function ic(n,sz){return `<svg class="svgi" viewBox="0 0 24 24" width="${sz||22}" height="${sz||22}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]||''}</svg>`;}
 
 /* ===================== storage ===================== */
-let state={types:{loop:[],drip:[]}};
+let state={types:{loop:[]}};
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('loopApp',1);
   r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 async function load(){try{const db=await idb();
   const v=await new Promise(r=>{const t=db.transaction('kv').objectStore('kv').get('state');t.onsuccess=()=>r(t.result);t.onerror=()=>r(null);});
-  if(v&&v.types) state=v; else if(v&&v.projects) state={types:{loop:v.projects,drip:[]}};}catch(e){}}
+  if(v&&v.types) state=v; else if(v&&v.projects) state={types:{loop:v.projects}};
+  if(!state.types) state.types={};
+  if(!Array.isArray(state.types.loop)) state.types.loop=[];}catch(e){}}
 let sT;function save(){clearTimeout(sT);sT=setTimeout(async()=>{try{const db=await idb();
   db.transaction('kv','readwrite').objectStore('kv').put(JSON.parse(JSON.stringify(state)),'state');}catch(e){}},250);}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -295,31 +298,19 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600);}
 
-const TYPES={loop:{name:'Loop',icon:'loop',title:'Loop Measurement Report',sec:'Measurements',add:'Add Loop',
-                   cols:[['id','Loop ID','text'],['r','Loop Resistance Ω','num'],['l','Loop Inductance µH','num'],['i','Cable Insulation','unit']]},
-             drip:{name:'DRIP',icon:'drop',title:'DRIP Measurement Report',sec:'DRIP Records',add:'Add DRIP',
-                   cols:[['id','DRIP ID','text'],['r','Resistance Ω','num'],['l','Voltage V','num'],['i','Insulation','unit']]}};
+const TYPES={loop:{name:'Loop Inspection',icon:'loop',title:'Loop Measurement Report',sec:'Measurements',add:'Add Loop',
+                   cols:[['id','Loop ID','text'],['r','Loop Resistance Ω','num'],['l','Loop Inductance µH','num'],['i','Cable Insulation','unit']]}};
 const UNITS=['Ω','kΩ','MΩ','GΩ'];
+const HOME_TYPE='loop';
 
 /* ===================== navigation ===================== */
 let curType=null,curProj=null,curRep=null;
 function show(v){document.querySelectorAll('.view').forEach(e=>e.classList.remove('on'));$('#'+v).classList.add('on');window.scrollTo(0,0);}
 
 function rememberNav(){state.nav={t:curType,p:curProj&&curProj.id,r:curRep&&curRep.id};save();}
-function goTypes(){curType=curProj=curRep=null;rememberNav();
-  $('#btnBack').style.display='none';$('#barTitle').textContent='My Reports';$('#barSub').textContent='Choose a report type';
-  $('#barAction').style.display='none';
-  const g=$('#typeGrid');g.innerHTML='';
-  for(const k of Object.keys(TYPES)){
-    const n=state.types[k].length,b=document.createElement('button');b.className='pcard';
-    b.innerHTML=`<div class="ic">${ic(TYPES[k].icon,30)}</div><div><div class="nm">${TYPES[k].name}</div>
-      <div class="ct">${n} folder${n===1?'':'s'}</div></div>`;
-    b.onclick=()=>goProjs(k);g.appendChild(b);
-  }
-  show('vTypes');
-}
 function goProjs(k){curType=k;curProj=curRep=null;rememberNav();
-  $('#btnBack').style.display='';$('#barTitle').textContent=TYPES[k].name;
+  $('#btnBack').style.display = (k===HOME_TYPE)?'none':'';
+  $('#barTitle').innerHTML=`<span class="title-ic">${ic(TYPES[k].icon,21)}</span>${esc(TYPES[k].name)}`;
   const n=state.types[k].length;$('#barSub').textContent=n?n+' folder'+(n>1?'s':''):'Tap + to add a folder';
   $('#barAction').style.display='none';
   const g=$('#projGrid');g.innerHTML='';
@@ -368,7 +359,7 @@ function goRep(r){curRep=r;rememberNav();
   $('#loopEmpty').innerHTML=`Nothing yet.<br>Tap <b>${TYPES[curType].add}</b> to start.`;
   renderReport();show('vRep');
 }
-$('#btnBack').onclick=()=>{ if(curRep){saveThumb().then(()=>goReps(curProj));} else if(curProj){goProjs(curType);} else goTypes(); };
+$('#btnBack').onclick=()=>{ if(curRep){saveThumb().then(()=>goReps(curProj));} else if(curProj){goProjs(curType);} else if(curType!==HOME_TYPE){goProjs(HOME_TYPE);} };
 
 /* ===================== report form ===================== */
 function renderReport(){
@@ -1060,7 +1051,7 @@ load().then(()=>{
       goProjs(n.t);return;
     }
   }catch(e){}
-  goTypes();
+  goProjs('loop');
 });
 </script>
 <!-- BamBoe: terug naar menu -->
