@@ -173,39 +173,51 @@ table.loops td{padding:0}
 .toast.on{opacity:1;transform:translateX(-50%)}
 
 #a4host{position:fixed;left:-99999px;top:0}
-.a4{width:794px;height:1123px;background:#fff;font-family:'Inter',sans-serif;color:#0f1620;
+.a4{width:794px;height:1123px;background:#fff;font-family:'Inter',sans-serif;color:#15202b;
   position:relative;overflow:hidden;display:flex;flex-direction:column}
-.a4 .accent{height:7px;background:#2f76f6;flex:none}
-.a4 .body{padding:40px 52px 0;flex:1}
-.a4 .hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:26px}
-.a4 .hd h1{font-size:27px;margin:0 0 5px;letter-spacing:-.8px;font-weight:800;line-height:1.1}
-.a4 .hd .folder{font-size:12.5px;color:#2f76f6;font-weight:700;letter-spacing:.4px}
-.a4 .hd .stamp{text-align:right;font-size:10.5px;color:#93a0b1;font-weight:600;line-height:1.7;
-  border-left:2px solid #e6eaf1;padding-left:14px}
-.a4 .hd .stamp b{display:block;font-size:14px;color:#0f1620;font-weight:700;letter-spacing:-.2px}
-.a4 .info{display:flex;gap:12px;margin-bottom:28px}
-.a4 .ic2{flex:1;background:#f5f7fa;border-radius:12px;padding:13px 16px;min-height:62px}
+.a4 .accent{height:5px;background:#1b3a5c;flex:none}
+.a4 .body{padding:44px 56px 0;flex:1;display:flex;flex-direction:column}
+.a4 .hd{display:flex;justify-content:space-between;align-items:flex-end;
+  padding-bottom:16px;border-bottom:2px solid #1b3a5c;margin-bottom:24px}
+.a4 .hd h1{font-size:25px;margin:0;letter-spacing:-.4px;font-weight:700;line-height:1.15}
+.a4 .hd .folder{font-size:10px;color:#1b3a5c;font-weight:700;letter-spacing:1.6px;
+  text-transform:uppercase;margin-bottom:7px}
+.a4 .hd .stamp{text-align:right;font-size:9px;color:#7b8794;font-weight:700;
+  letter-spacing:1.2px;line-height:1.9;text-transform:uppercase}
+.a4 .hd .stamp b{display:block;font-size:15px;color:#15202b;font-weight:700;
+  letter-spacing:0;text-transform:none}
+.a4 .info{display:flex;gap:0;margin-bottom:30px;border:1px solid #d5dce4}
+.a4 .ic2{flex:1;padding:12px 16px;min-height:58px;border-right:1px solid #d5dce4}
+.a4 .ic2:last-child{border-right:0}
 .a4 .ic2.wide{flex:2}
-.a4 .ic2 .lab{font-size:9px;font-weight:800;color:#93a0b1;letter-spacing:1.3px;margin-bottom:5px}
-.a4 .ic2 .val{font-size:14px;font-weight:600;line-height:1.35;word-break:break-word}
-.a4 .ic2 .val.dim{color:#b4bdc9;font-weight:400}
-.a4 h2.sec{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#93a0b1;margin:0 0 11px}
-.a4 table{width:100%;border-collapse:collapse;font-size:14px}
-.a4 thead th{font-size:10.5px;font-weight:800;letter-spacing:.5px;color:#5b6a7d;
-  background:#eef3fb;padding:11px 14px;text-align:left;border:0}
-.a4 thead th:first-child{border-radius:9px 0 0 9px}
-.a4 thead th:last-child{border-radius:0 9px 9px 0}
+.a4 .ic2 .lab{font-size:8.5px;font-weight:700;color:#7b8794;letter-spacing:1.4px;
+  margin-bottom:6px;text-transform:uppercase}
+.a4 .ic2 .val{font-size:13.5px;font-weight:600;line-height:1.35;word-break:break-word}
+.a4 .ic2 .val.dim{color:#aab4bf;font-weight:400}
+.a4 h2.sec{font-size:9.5px;font-weight:700;letter-spacing:1.8px;color:#1b3a5c;
+  margin:0 0 9px;text-transform:uppercase}
+.a4 table{width:100%;border-collapse:collapse;font-size:13.5px;border:1px solid #c8d2dc}
+.a4 thead th{font-size:9.5px;font-weight:700;letter-spacing:1px;color:#fff;
+  background:#1b3a5c;padding:10px 14px;text-align:left;border:0;text-transform:uppercase}
 .a4 thead th.n{text-align:right}
-.a4 tbody td{padding:13px 14px;border-bottom:1px solid #eceff4;font-weight:600;font-variant-numeric:tabular-nums}
+.a4 tbody td{padding:11px 14px;border-bottom:1px solid #e3e9ef;border-right:1px solid #e3e9ef;
+  font-weight:500;font-variant-numeric:tabular-nums}
+.a4 tbody td:last-child{border-right:0}
+.a4 tbody tr:last-child td{border-bottom:0}
 .a4 tbody td.n{text-align:right}
-.a4 tbody td .u{font-size:10.5px;color:#93a0b1;font-weight:700;margin-left:3px}
-.a4 tbody td.idc{font-weight:800}
-.a4 tbody tr:nth-child(even) td{background:#fafbfd}
-.a4 tbody td.empty{color:#cfd6e0;font-weight:400}
-.a4 .ft{flex:none;padding:14px 52px 20px;display:flex;justify-content:space-between;
-  font-size:9.5px;color:#a8b2c0;font-weight:600;letter-spacing:.3px;border-top:1px solid #eceff4;margin-top:18px}
-.a4 .photo{flex:1;display:flex;align-items:center;justify-content:center;padding:10px 52px 0}
-.a4 .photo img{max-width:100%;max-height:700px;border-radius:12px;border:1px solid #e6eaf1}
+.a4 tbody td .u{font-size:10px;color:#7b8794;font-weight:600;margin-left:4px}
+.a4 tbody td.idc{font-weight:700}
+.a4 tbody tr:nth-child(even) td{background:#f7f9fb}
+.a4 tbody td.empty{color:#c3ccd6;font-weight:400}
+.a4 .sign{margin-top:auto;padding-bottom:26px;display:flex;gap:46px}
+.a4 .sign div{flex:1}
+.a4 .sign .sline{border-bottom:1px solid #9aa6b2;height:40px}
+.a4 .sign .slab{font-size:8.5px;font-weight:700;color:#7b8794;letter-spacing:1.3px;
+  margin-top:7px;text-transform:uppercase}
+.a4 .ft{flex:none;padding:12px 56px 18px;display:flex;justify-content:space-between;
+  font-size:9px;color:#8d98a5;font-weight:600;letter-spacing:.6px;border-top:1px solid #d5dce4}
+.a4 .photo{flex:1;display:flex;align-items:center;justify-content:center;padding:10px 56px 0}
+.a4 .photo img{max-width:100%;max-height:700px;border:1px solid #d5dce4}
 </style>
 </head>
 <body>
@@ -864,6 +876,11 @@ function buildA4(){
     <h2 class="sec">${esc(T.sec).toUpperCase()}</h2>
     <table><thead><tr>${cols.map((c,i)=>`<th class="${i?'n':''}">${esc(c[1])}</th>`).join('')}</tr></thead>
       <tbody>${rows}</tbody></table>
+    <div class="sign">
+      <div><div class="sline"></div><div class="slab">Measured by</div></div>
+      <div><div class="sline"></div><div class="slab">Signature</div></div>
+      <div><div class="sline"></div><div class="slab">Checked by</div></div>
+    </div>
   </div>`;
   return a4Shell(inner, T.title, r.date||'');}
 function buildPhotoPage(key,photo,idx,total){
