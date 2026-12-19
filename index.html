@@ -101,6 +101,24 @@
     display:flex;align-items:center;justify-content:center;color:var(--muted)}
   .themes .sep{height:1px;background:var(--line);margin:6px 4px}
   .themes button[aria-checked="true"]::after{content:"✓";margin-left:auto;color:var(--text)}
+  /* Inspections-keuze: popup op deze pagina */
+  .sheet-bg{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.45);
+    display:flex;align-items:flex-end;justify-content:center;
+    padding:16px 16px calc(16px + env(safe-area-inset-bottom));
+    opacity:0;transition:opacity .2s ease}
+  .sheet-bg[hidden]{display:none}
+  .sheet-bg.on{opacity:1}
+  .sheet{width:100%;max-width:440px;background:var(--pop);border:1px solid var(--line);border-radius:24px;
+    padding:18px 14px 14px;box-shadow:0 20px 50px -16px rgba(0,0,0,.55);
+    transform:translateY(24px);transition:transform .22s ease}
+  .sheet-bg.on .sheet{transform:none}
+  .sheet-head{display:flex;align-items:center;padding:0 6px 14px}
+  .sheet-head h2{margin:0;font-size:18px;font-weight:600}
+  .sheet-x{margin-left:auto;width:34px;height:34px;border-radius:999px;border:1px solid var(--line);
+    background:var(--panel);color:var(--text);font:inherit;font-size:18px;line-height:1;cursor:pointer;padding:0}
+  .sheet nav a.card{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .ico svg .dot{fill:var(--acc,var(--text));stroke:none}
+  @media (min-width:600px){.sheet-bg{align-items:center}}
 </style>
 </head>
 <body>
@@ -123,7 +141,7 @@
       <span class="arrow">›</span>
     </a>
 
-    <a class="card" href="../My-Inspections/">
+    <a class="card" id="inspCard" href="../My-Inspections/" aria-haspopup="dialog" aria-controls="insp">
       <span class="ico" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="M9 4.5H7A2.5 2.5 0 0 0 4.5 7v12A2.5 2.5 0 0 0 7 21.5h10a2.5 2.5 0 0 0 2.5-2.5V7A2.5 2.5 0 0 0 17 4.5h-2"/><rect x="9" y="2.5" width="6" height="4" rx="1.2"/><path d="M8.5 12.5l2 2 4-4"/><path d="M8.5 17.5h7"/></svg>
       </span>
@@ -136,6 +154,37 @@
   </nav>
 
   <footer>kongpnn · GitHub Pages</footer>
+</div>
+
+<div class="sheet-bg" id="insp" role="dialog" aria-modal="true" aria-labelledby="inspH" hidden>
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="inspH" data-i18n="inspH">Kies een inspectie</h2>
+      <button type="button" class="sheet-x" id="inspX" aria-label="Sluiten">×</button>
+    </div>
+    <nav>
+      <a class="card" href="../My-Inspections/loop/">
+        <span class="ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3.3-6.5"/><path d="M20 4.2v4.4h-4.4"/><circle cx="12" cy="12" r="2.4"/></svg>
+        </span>
+        <span>
+          <span class="t">Loops</span>
+          <span class="d" data-i18n="loopD">Lussen meetrapport scannen en invullen</span>
+        </span>
+        <span class="arrow">›</span>
+      </a>
+      <a class="card" href="../My-Inspections/msi/">
+        <span class="ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="2.6" y="2.6" width="18.8" height="18.8" rx="3.4"/><path d="M9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6"/><circle class="dot" cx="5.9" cy="5.9" r="1.15"/><circle class="dot" cx="18.1" cy="5.9" r="1.15"/><circle class="dot" cx="5.9" cy="18.1" r="1.15"/><circle class="dot" cx="18.1" cy="18.1" r="1.15"/></svg>
+        </span>
+        <span>
+          <span class="t">MSI</span>
+          <span class="d" data-i18n="msiD">Matrixborden controleren en rapporteren</span>
+        </span>
+        <span class="arrow">›</span>
+      </a>
+    </nav>
+  </div>
 </div>
 
 <div class="themes" id="themes" role="menu" aria-label="Instellingen" hidden>
@@ -160,12 +209,18 @@
       nl: { title: 'Kies een tool', sub: 'Tik op een tool om hem te openen',
             mapT: 'Kaart', mapD: 'KML-pins, zoeken en live locatie',
             inspD: 'Loops en MSI: meetrapporten invullen',
+            inspH: 'Kies een inspectie', close: 'Sluiten',
+            loopD: 'Lussen meetrapport scannen en invullen',
+            msiD: 'Matrixborden controleren en rapporteren',
             themeH: 'THEMA', langH: 'TAAL', settings: 'Instellingen',
             auto: 'Automatisch', light: 'Licht', dark: 'Donker', gray: 'Grijs',
             cream: 'Bruin & crème', navy: 'Crème & navy' },
       en: { title: 'Choose a tool', sub: 'Tap a tool to open it',
             mapT: 'Map', mapD: 'KML pins, search and live location',
             inspD: 'Loops and MSI: fill in measurement reports',
+            inspH: 'Choose an inspection', close: 'Close',
+            loopD: 'Scan and fill in the loop measurement report',
+            msiD: 'Check and report matrix signs',
             themeH: 'THEME', langH: 'LANGUAGE', settings: 'Settings',
             auto: 'Automatic', light: 'Light', dark: 'Dark', gray: 'Gray',
             cream: 'Brown & cream', navy: 'Cream & navy' }
@@ -173,6 +228,9 @@
     var gear = document.getElementById('gear');
     var menu = document.getElementById('themes');
     var root = document.documentElement;
+    var insp = document.getElementById('insp');
+    var inspX = document.getElementById('inspX');
+    var inspCard = document.getElementById('inspCard');
     var lang = 'nl';
     try { lang = localStorage.getItem('bamboe-lang') || 'nl'; } catch (e) {}
     if (!TEXT[lang]) lang = 'nl';
@@ -187,6 +245,7 @@
       gear.setAttribute('aria-label', t.settings);
       gear.title = t.settings;
       menu.setAttribute('aria-label', t.settings);
+      inspX.setAttribute('aria-label', t.close);
     }
     function currentTheme() { return root.getAttribute('data-theme') || 'auto'; }
     function mark() {
@@ -220,7 +279,25 @@
       mark();   // the menu stays open, so you can pick both a theme and a language
     });
     document.addEventListener('click', function () { open(false); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') open(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { open(false); sheet(false); } });
+
+    // Inspections: tap opens a popup with Loops and MSI instead of a separate page
+    function sheet(on) {
+      if (on) {
+        insp.hidden = false;
+        void insp.offsetWidth;          // let the fade-in start from hidden
+        insp.classList.add('on');
+        inspX.focus();
+      } else if (!insp.hidden) {
+        insp.classList.remove('on');
+        setTimeout(function () { if (!insp.classList.contains('on')) insp.hidden = true; }, 220);
+      }
+    }
+    inspCard.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(false); sheet(true); });
+    insp.addEventListener('click', function (e) { if (e.target === insp) sheet(false); });
+    inspX.addEventListener('click', function () { sheet(false); });
+    // back from Loops/MSI restores the page from cache: make sure the popup is closed
+    window.addEventListener('pageshow', function () { insp.classList.remove('on'); insp.hidden = true; });
     applyLang();
   })();
 </script>
